@@ -400,6 +400,7 @@ describe("play.scoreboard", () => {
         agentBuilder: null,
         solved: true,
         questionsUsed: 7,
+        questionsOfAccused: 2,
         finishedAt: new Date(),
       },
     ]);
@@ -409,6 +410,7 @@ describe("play.scoreboard", () => {
     expect(board.humans).toEqual({
       finished: 1,
       solved: 1,
+      unrankedSolved: 0,
       averageQuestionsWhenSolved: 7,
     });
     expect(board.leaderboard).toEqual([]);

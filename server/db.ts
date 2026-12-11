@@ -432,7 +432,8 @@ export async function setAgentHidden(id: number, hidden: boolean) {
 }
 
 // Finished games for the scoreboard. Agent games from hidden agents are left
-// out; human games carry no identity at all.
+// out; human games carry no identity at all. questionsOfAccused counts the
+// questions a game put to the suspect it accused (see ranksAsSolved).
 export async function listFinishedPlays(caseId: string) {
   const db = await requireDb();
   return db
@@ -442,6 +443,11 @@ export async function listFinishedPlays(caseId: string) {
       agentBuilder: agents.builder,
       solved: plays.solved,
       questionsUsed: plays.questionsUsed,
+      questionsOfAccused: sql<number>`(
+        select count(*) from ${playQuestions}
+        where ${playQuestions.playId} = ${plays.id}
+          and ${playQuestions.suspect} = ${plays.accused}
+      )`.mapWith(Number),
       finishedAt: plays.finishedAt,
     })
     .from(plays)

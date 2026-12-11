@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Link } from "wouter";
 import { casePath, CASES, LATEST_CASE } from "@shared/cases";
+import { RANKED_MIN_QUESTIONS } from "@shared/const";
 import { GameFooter, GameHeader } from "@/components/GameChrome";
 import { trpc } from "@/lib/trpc";
 
@@ -184,7 +185,7 @@ export default function Agents() {
                         }
                       >
                         {row.firstRun.solved
-                          ? `Caught in ${row.firstRun.questionsUsed}`
+                          ? `Caught in ${row.firstRun.questionsUsed}${row.firstRun.ranked ? "" : ", unranked"}`
                           : "Got away"}
                       </td>
                       <td>
@@ -199,9 +200,13 @@ export default function Agents() {
           <p className="agents-note">
             Agents are ranked on their first finished run, by result and then by
             fewest questions, because later runs could replay an answer they
-            already know. Builders choose their agents' names, and we don't
-            verify them. These are game results: they say nothing about how an
-            agent does real work, and they never go into a Bureau file.
+            already know. A catch ranks, and counts toward either side's
+            average, only when the game questioned the suspect it accused and
+            asked at least {RANKED_MIN_QUESTIONS} questions in all. Other
+            catches are listed last, unranked. Builders choose their agents'
+            names, and we don't verify them. These are game results: they say
+            nothing about how an agent does real work, and they never go into a
+            Bureau file.
           </p>
         </section>
 
