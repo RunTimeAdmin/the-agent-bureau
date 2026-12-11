@@ -7,10 +7,15 @@ const t = initTRPC.context<TrpcContext>().create({
   transformer: trpcTransformer,
   // Outside development, don't hand the client a stack trace, and replace the
   // raw message of an unexpected (non-tRPC) error, which can carry SQL text,
-  // with a generic one. Deliberate tRPC errors keep their own message.
+  // with a generic one. tRPC wraps such an error as INTERNAL_SERVER_ERROR with
+  // the original as its cause. Deliberate tRPC errors, thrown without a cause,
+  // keep their own message, such as the game's "closed for today".
   errorFormatter({ shape, error }) {
     const isDev = process.env.NODE_ENV === "development";
-    const masked = !isDev && error.code === "INTERNAL_SERVER_ERROR";
+    const masked =
+      !isDev &&
+      error.code === "INTERNAL_SERVER_ERROR" &&
+      error.cause !== undefined;
     return {
       ...shape,
       message: masked ? "Something went wrong. Please try again." : shape.message,
