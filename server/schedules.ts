@@ -48,19 +48,23 @@ export function runEvery(
   const tick = async () => {
     if (running) return;
     running = true;
+    let logged: string | null = null;
     try {
       const code = await run();
       state.ok = code === 0;
       state.detail = code === 0 ? null : `exited with ${code}`;
     } catch (error) {
       state.ok = false;
-      state.detail = `failed: ${error instanceof Error ? error.message : String(error)}`;
+      // GET /api/jobs is public, and a thrown message can hold SQL or a
+      // database user name, so only the runtime log gets it.
+      state.detail = "failed";
+      logged = `failed: ${error instanceof Error ? error.message : String(error)}`;
     } finally {
       state.lastRunAt = now();
       running = false;
     }
     if (!state.ok) {
-      console.error(`[${name}] ${state.detail}`);
+      console.error(`[${name}] ${logged ?? state.detail}`);
       if (RETRY_MS < intervalMs && retry === null) {
         retry = setTimeout(() => {
           retry = null;
@@ -83,9 +87,11 @@ export function runEvery(
 /**
  * What GET /api/jobs answers: "ok" while every scheduled command's last run
  * succeeded and none is overdue, otherwise "attention" with the problems, so
- * the monitor that watches /api/ready can watch this too. `expected` says the
- * commands should run in this process (production, with a database); then
- * none running at all is a problem too.
+ * the monitor that watches /api/ready can watch this too. A problem names the
+ * command and says it failed, exited with a code or is overdue; the error
+ * itself is only in the runtime log. `expected` says the commands should run
+ * in this process (production, with a database); then none running at all is
+ * a problem too.
  */
 export function jobStatus(expected: boolean, at: number = Date.now()) {
   const problems: string[] = [];

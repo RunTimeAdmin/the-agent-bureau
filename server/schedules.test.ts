@@ -122,6 +122,24 @@ describe("jobStatus (GET /api/jobs)", () => {
     });
   });
 
+  it("keeps a thrown error's message out of the public answer", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const message =
+      "Failed query: delete from `plays` where `startedAt` < ? (user bureau_app@db.example)";
+    stops.push(
+      runEvery("games expire", async () => Promise.reject(new Error(message)), 1000)
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    const status = jobStatus(true);
+    expect(status).toMatchObject({
+      status: "attention",
+      problem: "games expire failed",
+    });
+    expect(status.jobs["games expire"]).toMatchObject({ ok: false, detail: "failed" });
+    expect(JSON.stringify(status)).not.toMatch(/plays|bureau_app|Failed query/);
+    expect(errors).toHaveBeenCalledWith(`[games expire] failed: ${message}`);
+  });
+
   it("asks for attention when a command has not run for twice its interval", async () => {
     let finish!: (code: number) => void;
     stops.push(
