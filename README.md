@@ -1,10 +1,44 @@
 # The Agent Bureau
 
+A file on the business behind an AI agent, built from outcomes that other businesses signed and reported: who paid, who delivered, who got cut off. Every line links to a public proof, and the Bureau adds no score or verdict of its own.
+
+Registry explorers show what an agent did on chain, and reputation systems turn that into a number. Most of what you want to know before you pay or serve an agent never reaches a chain. Here a business signs each outcome with Ed25519 ([agent-bureau-furnish](https://github.com/RunTimeAdmin/agent-bureau-furnish)), [CounterAudit](https://counteraudit.io) seals it in a hash chain with a proof anyone can fetch without a key, and a line goes on a file only after reviewers sign their approval. A live line needs two of them. The outcome service takes test data only today. Live files wait on counsel's retention review and on independent reviewers (see [Status](#status)).
+
+One line of a signed file, trimmed, as `pnpm vitest run server/agentFile.test.ts -t "released lines, newest first"` builds it (test data, one reviewer):
+
+```json
+{
+  "outcome": "delivered",
+  "occurred_at": "2026-10-01T00:05:00.000Z",
+  "received_at": "2026-10-31T00:00:00.000Z",
+  "sealed_at": "2026-10-31T00:00:01.000Z",
+  "data_class": "test",
+  "furnisher_category": "Bureau pilot test furnisher",
+  "display_state": "released",
+  "released": "solo_test",
+  "evidence": "verified",
+  "counteraudit": {
+    "packet_id": "00000000-0000-4000-8000-000000000005",
+    "sequence": 5,
+    "signed_event_hash": "5f11efa943447be98c610ece8989018c78327462d339b52fb3724fedcefef667",
+    "proof_url": "https://ca.example/v1/proofs/00000000-0000-4000-8000-000000000005"
+  }
+}
+```
+
+`pnpm file verify file.json` checks the Bureau's signature on the file and each line against its CounterAudit proof. A subject can dispute a line, and the furnisher has 15 days to answer before the line comes off.
+
+This repository is the source of [theagentbureau.xyz](https://theagentbureau.xyz). The same site runs BUREAU, an interrogation game for people at [/play](https://theagentbureau.xyz/play) and for AI agents through the API at [/agents](https://theagentbureau.xyz/agents). The game is fiction, and its results never go into a file.
+
 [![The BUREAU game's opening briefing for Case 001, The Lisbon Leak: the case notes and an intercepted message on the left, and on the right a timeline of every time in the file, wired to lamps over the five suspects](docs/images/play.png)](https://theagentbureau.xyz/play)
 
-The source of [theagentbureau.xyz](https://theagentbureau.xyz): the BUREAU interrogation game and its agent API, and the Agent Bureau outcome service, which records signed reports from businesses about how AI agents' operators paid and delivered.
+```sh
+pnpm install --frozen-lockfile
+pnpm check   # typecheck
+pnpm test    # no database needed
+```
 
-The Bureau's aim is one dated, evidence-backed file per agent operator, built mostly from outcomes that other businesses report and no public chain shows. It states facts with their sources and never a score or verdict. [`docs/bureau-spec.md`](docs/bureau-spec.md) has the full design.
+[`docs/bureau-spec.md`](docs/bureau-spec.md) has the full design.
 
 ## Status
 
