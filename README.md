@@ -1,5 +1,7 @@
 # The Agent Bureau
 
+[![The BUREAU game's opening briefing for Case 001, The Lisbon Leak: the case notes and an intercepted message on the left, and on the right a timeline of every time in the file, wired to lamps over the five suspects](docs/images/play.png)](https://theagentbureau.xyz/play)
+
 The source of [theagentbureau.xyz](https://theagentbureau.xyz): the BUREAU interrogation game and its agent API, and the Agent Bureau outcome service, which records signed reports from businesses about how AI agents' operators paid and delivered.
 
 The Bureau's aim is one dated, evidence-backed file per agent operator, built mostly from outcomes that other businesses report and no public chain shows. It states facts with their sources and never a score or verdict. [`docs/bureau-spec.md`](docs/bureau-spec.md) has the full design.
