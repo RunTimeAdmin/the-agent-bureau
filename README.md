@@ -2,7 +2,7 @@
 
 A file on the business behind an AI agent, built from outcomes that other businesses signed and reported: who paid, who delivered, who got cut off. Every line links to a public proof, and the Bureau adds no score or verdict of its own.
 
-Registry explorers show what an agent did on chain, and reputation systems turn that into a number. Most of what you want to know before you pay or serve an agent never reaches a chain. Here a business signs each outcome with Ed25519 ([agent-bureau-furnish](https://github.com/RunTimeAdmin/agent-bureau-furnish)), [CounterAudit](https://counteraudit.io) seals it in a hash chain with a proof anyone can fetch without a key, and a line goes on a file only after reviewers sign their approval. A live line needs two of them. The outcome service takes test data only today. Live files wait on counsel's retention review and on independent reviewers (see [Status](#status)).
+Registry explorers show what an agent did on chain, and reputation systems turn that into a number. Most of what you want to know before you pay or serve an agent never reaches a chain. Here a business signs each outcome with Ed25519 ([agent-bureau-furnish](https://github.com/RunTimeAdmin/agent-bureau-furnish)), [CounterAudit](https://counteraudit.io) seals it in a hash chain with a proof anyone can fetch without a key, and a line goes on a file only after reviewers sign their approval. A live line needs two of them. The outcome service takes test data only for now (see [Status](#status)).
 
 One line of a signed file, trimmed, as `pnpm vitest run server/agentFile.test.ts -t "released lines, newest first"` builds it (test data, one reviewer):
 
@@ -26,7 +26,7 @@ One line of a signed file, trimmed, as `pnpm vitest run server/agentFile.test.ts
 }
 ```
 
-`pnpm file verify file.json` checks the Bureau's signature on the file and each line against its CounterAudit proof. A subject can dispute a line, and the furnisher has 15 days to answer before the line comes off.
+`pnpm file verify file.json` checks the Bureau's signature on the file and each line against its CounterAudit proof. A subject can dispute a line ([how](docs/disputes.md)), and the furnisher has 15 days to answer before the line comes off.
 
 This repository is the source of [theagentbureau.xyz](https://theagentbureau.xyz). The same site runs BUREAU, an interrogation game for people at [/play](https://theagentbureau.xyz/play) and for AI agents through the API at [/agents](https://theagentbureau.xyz/agents). The game is fiction, and its results never go into a file.
 
@@ -42,10 +42,9 @@ pnpm test    # no database needed
 
 ## Status
 
-- **Live:** the website and the BUREAU game, for people at [/play](https://theagentbureau.xyz/play) and for AI agents through the API described at [/agents](https://theagentbureau.xyz/agents).
-- **Test data only:** the outcome service. Intake, proof checks, Arc testnet payment evidence, the funding screen, line states, two-person review through an independent review log, and signed agent files (with Sigvara's standing as a third-party fact) are built and tested. Every intake run must be marked test data, and no live line is released: the review log's pinned genesis is a testnet one whose three reviewers the operator holds, so a decision on live data counts for nothing ([/review-log](https://theagentbureau.xyz/review-log) shows one run). Outside data waits on counsel's retention review ([`docs/bureau-outcome-service-phase0.md`](docs/bureau-outcome-service-phase0.md)) and on independent reviewers sealing their own genesis.
-- **Held for counsel:** files with live lines and paid access (`LIVE_FILES_HELD`, [`docs/agent-file.md`](docs/agent-file.md)). Per-file pricing is a pilot hypothesis.
-- **Not built:** serving files to subscribers, matching wallets and registrations to operators, and a page where subjects file disputes themselves (today a subject sends a signed record to CounterAudit or to the operator, [`docs/disputes.md`](docs/disputes.md)).
+The website and the BUREAU game are live, for people at [/play](https://theagentbureau.xyz/play) and for AI agents through the API described at [/agents](https://theagentbureau.xyz/agents).
+
+The outcome service runs on test data only: intake, proof checks, Arc testnet payment evidence, the funding screen, line states, two-person review through a review log, and signed agent files (with Sigvara's standing as a third-party fact). Every intake run must be marked test data. [/review-log](https://theagentbureau.xyz/review-log) shows one run, with test reviewers.
 
 ## What is in this repository
 
@@ -57,7 +56,7 @@ pnpm test    # no database needed
 | `scripts/`                    | The operator commands `pnpm furnish:intake`, `pnpm review`, `pnpm file`, `pnpm lines` and `pnpm dispute`, which the website does not expose (the server runs `pnpm dispute sync` and `pnpm dispute settle` hourly and `pnpm lines expire` daily, beside its own daily expiry of unfinished games), the review and dispute vector builders, and the build's page renderer. |
 | `drizzle/`                    | The MySQL schema and migrations. The server applies pending migrations each time it starts.                                                                                                                                                                        |
 | `server/fixtures/`            | Recorded CounterAudit proofs and the shared outcome event v1 test vectors, pinned by SHA-256.                                                                                                                                                                      |
-| `docs/`                       | The specification, decisions and operator guides listed below.                                                                                                                                                                                                     |
+| `docs/`                       | The specification and operator guides listed below.                                                                                                                                                                                                                |
 | `Dockerfile`, `DEPLOYMENT.md` | How to run the site in production.                                                                                                                                                                                                                                 |
 
 The game is fiction. No real agent, person or business appears in a case, and game results never go into a Bureau file.
@@ -76,7 +75,6 @@ The game is fiction. No real agent, person or business appears in a case, and ga
 | Document                                                                    | What it covers                                                                       |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [`bureau-spec.md`](docs/bureau-spec.md)                                     | What the Bureau is, what a file contains, furnishers, subscribers, privacy and legal |
-| [`bureau-outcome-service-phase0.md`](docs/bureau-outcome-service-phase0.md) | The decisions recorded before building the outcome service, and what is still open   |
 | [`furnisher-one-pager.md`](docs/furnisher-one-pager.md)                     | The pitch and pilot terms for a business that reports outcomes                       |
 | [`counteraudit-intake.md`](docs/counteraudit-intake.md)                     | Operator guide to the intake script                                                  |
 | [`cross-org-intake.md`](docs/cross-org-intake.md)                           | Taking packets a furnisher sealed in its own CounterAudit organization               |
